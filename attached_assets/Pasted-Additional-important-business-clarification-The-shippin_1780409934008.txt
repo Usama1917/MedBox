@@ -1,0 +1,248 @@
+Additional important business clarification:
+
+The shipping process is not handled directly by the business. Orders are shipped through a third-party shipping company / intermediary logistics provider.
+
+Current real workflow:
+1. The business receives and confirms customer orders.
+2. The business prepares the physical orders.
+3. The orders are uploaded to the shipping company using an Excel sheet.
+4. A courier / representative from the shipping company comes to collect the physical orders.
+5. The shipping company ships the orders to customers.
+6. After delivery, the shipping company collects money from customers when needed.
+7. Later, the business receives collection payments/transfers from the shipping company.
+8. Some orders may be delivered successfully, some may still be in shipping, and some may be returned.
+
+The system must support this full shipping lifecycle.
+
+Shipping module requirements:
+Create a dedicated shipping / logistics module connected to orders.
+
+Each order should have both:
+- Internal order status
+- Shipping status
+
+Order statuses may include:
+- Pending
+- Confirmed
+- Prepared
+- Sent to shipping company
+- Shipped
+- Delivered
+- Returned
+- Cancelled
+
+Shipping statuses may include:
+- Not uploaded yet
+- Ready for shipping
+- Uploaded to shipping company
+- Picked up by courier
+- In transit
+- Out for delivery
+- Delivered
+- Failed delivery
+- Returned to sender
+- Partially collected
+- Collected
+- Settled with shipping company
+
+The admin should be able to track every order from creation until final settlement.
+
+Shipping company Excel workflow:
+The system should allow the admin to export selected ready orders to an Excel file formatted for the shipping company.
+
+The export should include:
+- Order ID
+- Customer name
+- Phone 1
+- Phone 2
+- Province / governorate
+- City / area
+- Detailed address
+- Product summary
+- Quantity
+- Total amount to collect from customer
+- Shipping price charged to customer
+- Notes
+
+After exporting, the system should mark these orders as:
+“Uploaded to shipping company” or “Sent to shipping company”.
+
+The system should also allow importing or manually updating shipping statuses later if the shipping company provides tracking updates.
+
+Shipping company collections:
+The system must track money collected through the shipping company.
+
+For each order, track:
+- Amount expected from customer
+- Shipping amount charged to customer
+- Actual shipping cost charged by shipping company
+- Amount collected by shipping company
+- Amount transferred to the business
+- Collection date
+- Settlement status
+- Difference / shortage if any
+
+Settlement statuses:
+- Not collected
+- Collected by shipping company
+- Partially transferred
+- Fully transferred
+- Settlement issue
+- Returned / no collection
+
+Important:
+Delivered orders should affect revenue and collections.
+Returned orders should reverse revenue impact where appropriate and return stock to inventory.
+Orders that are still in transit should not be treated as fully settled cash unless actually collected.
+
+Reports should show:
+- Orders uploaded to shipping company
+- Orders picked up by courier
+- Orders currently in transit
+- Delivered orders
+- Returned orders
+- Failed delivery orders
+- Amount expected from shipping company
+- Amount already transferred by shipping company
+- Remaining unsettled amount
+- Shipping cost total
+- Shipping profit or loss
+- Return rate by province
+- Return rate by product
+- Shipping company performance if multiple companies are added later
+
+Also add a page called “Shipping Settlements”:
+This page should allow the admin to record transfers from the shipping company.
+
+Fields:
+- Shipping company name
+- Settlement date
+- Transferred amount
+- Related orders
+- Notes
+- Payment method / bank / wallet
+- Difference between expected and received amount
+
+The system should help the admin reconcile the transferred amount with the related delivered orders.
+
+Accounting and cost tracking clarification:
+The system must track every type of money going in and out of the business, not just orders.
+
+Create clear accounting categories / cost centers, such as:
+
+1. Advertising and Marketing
+For all money spent on:
+- Facebook ads
+- Instagram ads
+- TikTok ads
+- Influencer marketing
+- Content creation
+- Designers
+- Campaign expenses
+- Any other promotional cost
+
+These costs should be grouped under Marketing / Advertising Expenses and should affect Net Profit.
+
+2. Production and Manufacturing
+For all money spent on:
+- Raw materials
+- Fabric
+- Accessories
+- Packaging materials
+- Cutting
+- Sewing
+- Factory labor
+- Workshop manufacturing cost
+- Finishing
+- Quality control
+- Transportation to/from factory
+- Any production-related cost
+
+These costs should be linked to production batches when possible.
+
+3. Ready-made product purchases
+For products bought directly as finished goods:
+- Supplier name
+- Quantity
+- Unit cost
+- Total cost
+- Paid amount
+- Remaining debt
+- Date
+- Notes
+
+These purchases should increase inventory directly and affect inventory value / COGS.
+
+4. Factory and supplier accounts
+Each factory or supplier should have an account balance.
+
+For every supplier/factory, track:
+- Total purchases or manufacturing costs
+- Paid amount
+- Remaining balance / debt
+- Payment history
+- Related purchases
+- Related production batches
+- Notes
+
+The admin should be able to open a factory/supplier profile and see:
+- What was ordered/manufactured
+- What was received
+- What was paid
+- What remains unpaid
+
+5. Operating expenses
+Track normal business expenses such as:
+- Salaries
+- Rent
+- Utilities
+- Internet
+- Software subscriptions
+- Office expenses
+- Delivery-related expenses
+- Miscellaneous expenses
+
+6. Cash and payment accounts
+The system should track different money accounts, for example:
+- Cash on hand
+- Vodafone Cash
+- InstaPay
+- Bank account
+- Postal service
+- Shipping company balance
+- Other wallets/accounts
+
+Every incoming or outgoing payment should be connected to one of these accounts.
+
+The goal is to create a closed money cycle:
+- Money paid for products, materials, factories, ads, and expenses.
+- Products added to inventory.
+- Orders created and shipped.
+- Shipping company collects money.
+- Money is transferred back to the business.
+- Profit is calculated accurately after COGS, shipping, returns, expenses, debts, taxes, and other costs.
+
+Admin-only financial visibility:
+Only the admin can see:
+- COGS
+- Actual product cost
+- Manufacturing cost
+- Factory debt
+- Supplier debt
+- Advertising expenses
+- Net profit
+- Gross profit
+- Cash balances
+- Shipping settlements
+- Accounting reports
+
+Employees should only see what they need to register orders and follow allowed order statuses.
+
+Please update the system design to include:
+- Shipping company workflow
+- Excel export for shipping orders
+- Shipping status tracking
+- Shipping company collection and settlement tracking
+- Cost centers for ads, production, manufacturing, ready-made purchases, suppliers, factories, and operating expenses
+- Full cash/account balance tracking
+- Professional admin reports for all money in and money out

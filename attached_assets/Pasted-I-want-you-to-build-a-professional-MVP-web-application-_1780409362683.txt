@@ -1,0 +1,518 @@
+I want you to build a professional MVP web application for a small business management system called “MedBox”.
+
+This system is currently managed using a basic Google Sheet with some Apps Script automation. I want to replace that spreadsheet with a clean, modern, working web-based system that can later be developed further using CodeX.
+
+The business sells medical clothing products such as scrubs. Products can come in different forms:
+1. Ready-made products purchased directly from a supplier/factory.
+2. Products manufactured through a production cycle, where raw materials/fabric are purchased first, then sent to another factory/workshop for manufacturing.
+
+The main goal of the system is to track the full business money cycle in a closed financial loop:
+- What comes in
+- What goes out
+- What is sold
+- What is purchased
+- What is manufactured
+- What is returned
+- What is collected
+- What is owed
+- What is profit
+- What is inventory value
+
+This should feel like a lightweight ERP system, but focused on being practical, simple, and actually working.
+
+Important:
+Build a functional MVP first. Do not overcomplicate it. The design should be modern, clean, responsive, and professional. The system must work correctly before adding advanced features.
+
+Tech stack:
+Use a modern full-stack web app structure suitable for Replit.
+You may use React / Next.js or any suitable modern web framework.
+Use a simple local database for MVP, such as SQLite, Prisma, or another easy Replit-compatible database.
+Seed the system with sample data based on the business logic below.
+Make the code clean, modular, and easy to continue later with CodeX.
+
+Language and UI:
+The website must support both Arabic and English.
+Arabic should be fully supported with RTL layout.
+English should use LTR layout.
+Add a language switcher.
+The UI should look professional in both languages.
+Use clear labels, good spacing, modern cards, tables, filters, badges, and dashboard widgets.
+
+Authentication and roles:
+Create a login system.
+There are two user levels:
+
+1. Admin
+The admin has access to everything in the system:
+- Dashboard
+- Orders
+- Customers
+- Inventory
+- Products
+- Purchases
+- Manufacturing / Production
+- Expenses
+- Payments / Collections
+- Reports
+- Accounting
+- Settings
+- User management
+
+2. Employee
+The employee should only have limited access.
+The employee’s main job is to register customer orders.
+The employee should be able to:
+- Add new orders
+- View orders they created
+- Edit pending orders only if allowed
+- Add or select customer data
+- Select product, color, size, province, shipping, and payment method
+The employee must NOT be able to view sensitive financial data such as:
+- Product cost
+- Gross profit
+- Net profit
+- Total expenses
+- Accounting reports
+- Factory debt
+- Full financial dashboard
+
+Permissions must be enforced in the backend, not only hidden in the frontend.
+
+Main modules required:
+
+1. Dashboard
+Admin dashboard only.
+Show a professional business overview:
+- Total revenue
+- Total orders
+- Pending orders
+- Shipped orders
+- Returned orders
+- Total COGS
+- Gross profit
+- Operating expenses
+- Net profit
+- Inventory value
+- Cash collected
+- Amounts owed
+- Factory debt
+- Best-selling products
+- Low stock alerts
+Use modern charts and cards.
+
+2. Orders Module
+This is the most important module for the employee.
+
+Order creation form must include:
+- Customer name
+- Phone number 1
+- Phone number 2
+- Province / governorate
+- City / area
+- Detailed address
+- Product
+- Color
+- Size
+- Quantity
+- Order status
+- Product selling price
+- Customer shipping price
+- Actual shipping cost
+- Product actual cost / COGS
+- Payment method
+- Notes
+- Order date
+- Generated order summary text
+
+Order statuses should include at least:
+- Pending
+- Confirmed
+- Shipped
+- Delivered
+- Returned
+- Cancelled
+
+Business logic:
+When the user selects product + size:
+- Automatically calculate the selling price.
+- Automatically calculate the actual product cost / COGS.
+- Allow admin to override prices if needed.
+- Employee should not see product actual cost unless allowed.
+
+When the user selects province:
+- Automatically calculate the actual shipping cost based on the province.
+
+When order status changes:
+- If status becomes “Shipped”, decrease inventory quantity.
+- If status becomes “Returned”, increase inventory quantity back.
+- Prevent shipping if the selected product/color/size is out of stock.
+- Do not allow inventory to go below zero.
+- Avoid double deduction if the status is edited multiple times.
+
+Generate an automatic order summary text, for example:
+“Product: Scrub Seven Short Sleeve - Color: Navy - Size: L - Product Price: 670 - Shipping: 50”
+
+The system should also support Arabic summary text.
+
+3. Customers Module
+The system should store customers automatically from orders.
+Customer profile should include:
+- Name
+- Phone 1
+- Phone 2
+- Province
+- Address
+- Order history
+- Total orders
+- Total amount paid
+- Returned orders
+
+When adding a new order:
+- If the phone number already exists, suggest or auto-fill existing customer data.
+- Prevent duplicate customers when possible.
+
+4. Products Module
+Admin only.
+Manage product catalog:
+- Product name Arabic
+- Product name English
+- Category
+- Default selling price
+- Default actual cost / COGS
+- Available sizes
+- Available colors
+- Active / inactive status
+
+Example product pricing rules from the old spreadsheet:
+- “سكراب سبعة نص كم” selling price: 670
+- “سكراب سبعة كم كامل” selling price: 720
+- “سكراب جيبة” selling price: 750
+- “سكراب نص لياقة” selling price: 750
+- Sizes 4XL and 5XL can have special pricing.
+
+Actual cost / COGS rules:
+- “سكراب سبعة نص كم” actual cost: 430
+- “سكراب سبعة كم كامل” actual cost: 470
+- “سكراب جيبة” actual cost: 500
+- “سكراب نص لياقة” actual cost: 500
+- Sizes 4XL and 5XL can have special actual cost.
+
+Important:
+Do not hard-code pricing rules deep inside the code only.
+Create editable pricing rules or seed data that the admin can later manage.
+
+5. Inventory Module
+Admin only.
+Track inventory by:
+- Product
+- Color
+- Size
+- Quantity
+- Minimum stock alert
+- Cost value
+- Location if needed
+
+Inventory should be updated automatically from:
+- Purchases
+- Manufacturing completion
+- Shipped orders
+- Returned orders
+- Manual adjustments
+
+Add inventory movement history:
+- Stock in
+- Stock out
+- Return
+- Manual adjustment
+- Manufacturing output
+Each movement should show:
+- Date
+- Type
+- Product
+- Color
+- Size
+- Quantity
+- Related order or purchase if applicable
+- User who performed it
+
+6. Purchases Module
+Admin only.
+Track purchases of either:
+- Ready-made products
+- Raw materials / fabric
+- Packaging or other supplies
+
+Purchase fields:
+- Supplier name
+- Purchase type
+- Items
+- Quantity
+- Unit cost
+- Total cost
+- Paid amount
+- Remaining amount
+- Payment method
+- Purchase date
+- Notes
+
+If purchase is ready-made products:
+- It can add stock directly to inventory.
+
+If purchase is raw materials:
+- It should increase raw material stock or be linked to manufacturing.
+
+7. Manufacturing / Production Module
+Admin only.
+Because the business sometimes buys fabric/materials and sends them to another factory for manufacturing.
+
+Create a production batch system:
+- Batch number
+- Product to manufacture
+- Raw material / fabric used
+- Quantity planned
+- Quantity produced
+- Factory / workshop name
+- Manufacturing cost
+- Additional costs
+- Start date
+- Completion date
+- Status
+- Notes
+
+Statuses:
+- Planned
+- In production
+- Completed
+- Cancelled
+
+When a production batch is completed:
+- Add produced items to inventory.
+- Add manufacturing cost to COGS / production cost.
+- Track factory debt if manufacturing cost is not fully paid.
+
+8. Expenses Module
+Admin only.
+Track operating expenses such as:
+- Ads
+- Salaries
+- Rent
+- Packaging
+- Transportation
+- Software subscriptions
+- Miscellaneous
+
+Expense fields:
+- Expense category
+- Amount
+- Date
+- Payment method
+- Notes
+
+These expenses must affect Net Profit.
+
+9. Payments / Collections Module
+Admin only.
+Track money collected from:
+- Cash
+- Vodafone Cash
+- InstaPay
+- Bank transfer
+- Postal service
+- Shipping company transfers
+- Other
+
+Track:
+- Amount
+- Source
+- Related order if any
+- Date
+- Notes
+
+Also track outgoing payments:
+- Factory payments
+- Supplier payments
+- Expense payments
+
+10. Accounting Module
+Admin only.
+Create a professional accounting layer.
+
+The system should calculate:
+
+Revenue:
+Total sales revenue from delivered or valid sold orders.
+
+COGS:
+Cost of Goods Sold.
+COGS should include the actual product cost for sold items.
+For manufactured products, COGS should include raw material cost + manufacturing cost + any related production costs.
+
+Gross Profit:
+Gross Profit = Revenue - COGS
+
+Gross Margin:
+Gross Margin = Gross Profit / Revenue
+
+Operating Expenses:
+Ads, salaries, rent, packaging, software, transportation, and other business expenses.
+
+Net Profit:
+Net Profit = Gross Profit - Operating Expenses - Taxes - Interest
+
+Also track:
+- Shipping collected from customer
+- Actual shipping cost
+- Shipping profit or loss
+- Returns impact
+- Cancelled orders should not count as revenue
+- Returned orders should reverse revenue and inventory where needed
+- Factory debt
+- Supplier debt
+- Cash balance
+- Inventory valuation
+
+The admin should be able to see all financial formulas and reports clearly.
+
+11. Reports Module
+Admin only.
+Create a professional reports page with charts and filters.
+
+Reports should include:
+- Sales over time
+- Profit over time
+- Orders by status
+- Orders by province
+- Best-selling products
+- Best-selling colors and sizes
+- Revenue vs COGS
+- Gross profit
+- Net profit
+- Expenses by category
+- Shipping collected vs actual shipping cost
+- Inventory value
+- Low stock report
+- Returns report
+- Employee performance if multiple employees exist
+
+Add filters:
+- Date range
+- Product
+- Province
+- Order status
+- Payment method
+- Employee
+
+Charts should be clean and presentation-ready.
+
+12. Shipping Rules
+Create editable shipping rules by Egyptian governorate.
+
+Example actual shipping cost rules from the old spreadsheet:
+- Cairo, Giza: 110
+- Alexandria, Beheira: 118
+- Dakahlia, Sharqia, Gharbia, Menoufia, Qalyubia, Suez, Ismailia, Port Said, Kafr El Sheikh, Damietta: 126
+- Fayoum, Minya, Beni Suef, Sohag, Assiut: 142
+- Luxor, Qena, Aswan, Matrouh, Red Sea: 163
+- South Sinai, North Sinai, New Valley: 100
+
+Admin should be able to edit shipping costs later.
+
+13. Settings
+Admin only.
+Settings should include:
+- Product pricing rules
+- Actual cost rules
+- Shipping rules
+- Payment methods
+- Expense categories
+- Order statuses
+- Languages
+- Company name and logo placeholder
+
+14. UI / UX Requirements
+Use a modern SaaS dashboard style.
+The app should feel professional and trustworthy.
+Use:
+- Sidebar navigation
+- Top bar
+- Dashboard cards
+- Tables with search and filters
+- Status badges
+- Modal forms or clean pages
+- Charts
+- Empty states
+- Loading states
+- Error states
+- RTL/LTR support
+- Responsive design for desktop and tablet
+
+15. Data and Database
+Create a clean database schema for:
+- Users
+- Roles
+- Customers
+- Products
+- Product variants
+- Inventory
+- Inventory movements
+- Orders
+- Order items
+- Purchases
+- Suppliers
+- Production batches
+- Expenses
+- Payments
+- Shipping rules
+- Settings
+
+Seed the database with:
+- Admin user
+- Employee user
+- Sample products
+- Sample colors and sizes
+- Sample shipping rules
+- Sample orders
+- Sample inventory
+- Sample expenses
+- Sample reports data
+
+16. Important MVP Priority
+Build this in working stages:
+Stage 1:
+- Login
+- Role-based access
+- Layout
+- Arabic/English support
+- Products
+- Inventory
+- Orders with automatic pricing, shipping, profit calculation, and stock deduction
+
+Stage 2:
+- Customers
+- Expenses
+- Payments
+- Purchases
+- Reports dashboard
+
+Stage 3:
+- Manufacturing / production batches
+- Full accounting reports
+- Advanced settings
+- Better analytics
+
+For now, implement as much as possible from Stage 1 and create clear placeholders/pages for the remaining modules if needed.
+
+17. Critical Business Rules
+- Employees must not see sensitive financial data.
+- Admin can see everything.
+- Order entry must be very fast and simple.
+- Financial calculations must be accurate.
+- Inventory cannot go negative.
+- Shipped orders reduce stock.
+- Returned orders increase stock.
+- Cancelled orders should not count as revenue.
+- Returned orders should reverse sales impact correctly.
+- Pricing and shipping should be auto-calculated but admin-editable.
+- The system should be easy to continue later with CodeX.
+
+Please build the first working MVP now with clean code, clear structure, seeded data, and a professional bilingual UI.

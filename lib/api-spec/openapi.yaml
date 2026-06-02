@@ -1,22 +1,33 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: MedBox business management API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
-    description: Health operations
+  - name: auth
+  - name: users
+  - name: products
+  - name: inventory
+  - name: orders
+  - name: customers
+  - name: purchases
+  - name: manufacturing
+  - name: expenses
+  - name: payments
+  - name: shipping
+  - name: reports
+  - name: settings
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +35,1926 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ── Auth ──────────────────────────────────────────────────────────────────
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginCredentials"
+      responses:
+        "200":
+          description: Login success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      responses:
+        "200":
+          description: Logged out
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Not authenticated
+
+  # ── Users ─────────────────────────────────────────────────────────────────
+  /users:
+    get:
+      operationId: listUsers
+      tags: [users]
+      responses:
+        "200":
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+    post:
+      operationId: createUser
+      tags: [users]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /users/{id}:
+    get:
+      operationId: getUser
+      tags: [users]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    patch:
+      operationId: updateUser
+      tags: [users]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    delete:
+      operationId: deleteUser
+      tags: [users]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ── Products ──────────────────────────────────────────────────────────────
+  /products:
+    get:
+      operationId: listProducts
+      tags: [products]
+      responses:
+        "200":
+          description: List of products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+    post:
+      operationId: createProduct
+      tags: [products]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+
+  /products/{id}:
+    get:
+      operationId: getProduct
+      tags: [products]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Product
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+    patch:
+      operationId: updateProduct
+      tags: [products]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+    delete:
+      operationId: deleteProduct
+      tags: [products]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ── Inventory ─────────────────────────────────────────────────────────────
+  /inventory:
+    get:
+      operationId: listInventory
+      tags: [inventory]
+      responses:
+        "200":
+          description: Inventory list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/InventoryItem"
+    post:
+      operationId: createInventoryItem
+      tags: [inventory]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InventoryItemInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InventoryItem"
+
+  /inventory/{id}:
+    patch:
+      operationId: updateInventoryItem
+      tags: [inventory]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InventoryItemUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InventoryItem"
+
+  /inventory/movements:
+    get:
+      operationId: listInventoryMovements
+      tags: [inventory]
+      responses:
+        "200":
+          description: Inventory movements
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/InventoryMovement"
+
+  /inventory/low-stock:
+    get:
+      operationId: getLowStock
+      tags: [inventory]
+      responses:
+        "200":
+          description: Low stock items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/InventoryItem"
+
+  # ── Orders ────────────────────────────────────────────────────────────────
+  /orders:
+    get:
+      operationId: listOrders
+      tags: [orders]
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: customerId
+          in: query
+          schema:
+            type: integer
+        - name: from
+          in: query
+          schema:
+            type: string
+        - name: to
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Order"
+    post:
+      operationId: createOrder
+      tags: [orders]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+  /orders/{id}:
+    get:
+      operationId: getOrder
+      tags: [orders]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+    patch:
+      operationId: updateOrder
+      tags: [orders]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+    delete:
+      operationId: deleteOrder
+      tags: [orders]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /orders/{id}/status:
+    patch:
+      operationId: updateOrderStatus
+      tags: [orders]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderStatusUpdate"
+      responses:
+        "200":
+          description: Status updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+  # ── Customers ─────────────────────────────────────────────────────────────
+  /customers:
+    get:
+      operationId: listCustomers
+      tags: [customers]
+      parameters:
+        - name: phone
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Customers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Customer"
+    post:
+      operationId: createCustomer
+      tags: [customers]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CustomerInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Customer"
+
+  /customers/{id}:
+    get:
+      operationId: getCustomer
+      tags: [customers]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Customer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Customer"
+    patch:
+      operationId: updateCustomer
+      tags: [customers]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CustomerUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Customer"
+
+  # ── Purchases ─────────────────────────────────────────────────────────────
+  /purchases:
+    get:
+      operationId: listPurchases
+      tags: [purchases]
+      responses:
+        "200":
+          description: Purchases
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Purchase"
+    post:
+      operationId: createPurchase
+      tags: [purchases]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PurchaseInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Purchase"
+
+  /purchases/{id}:
+    get:
+      operationId: getPurchase
+      tags: [purchases]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Purchase
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Purchase"
+    patch:
+      operationId: updatePurchase
+      tags: [purchases]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PurchaseUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Purchase"
+
+  # ── Manufacturing ─────────────────────────────────────────────────────────
+  /manufacturing:
+    get:
+      operationId: listBatches
+      tags: [manufacturing]
+      responses:
+        "200":
+          description: Production batches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProductionBatch"
+    post:
+      operationId: createBatch
+      tags: [manufacturing]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductionBatchInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductionBatch"
+
+  /manufacturing/{id}:
+    get:
+      operationId: getBatch
+      tags: [manufacturing]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Batch
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductionBatch"
+    patch:
+      operationId: updateBatch
+      tags: [manufacturing]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductionBatchUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductionBatch"
+
+  # ── Expenses ──────────────────────────────────────────────────────────────
+  /expenses:
+    get:
+      operationId: listExpenses
+      tags: [expenses]
+      parameters:
+        - name: from
+          in: query
+          schema:
+            type: string
+        - name: to
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Expenses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Expense"
+    post:
+      operationId: createExpense
+      tags: [expenses]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExpenseInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Expense"
+
+  /expenses/{id}:
+    patch:
+      operationId: updateExpense
+      tags: [expenses]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExpenseUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Expense"
+    delete:
+      operationId: deleteExpense
+      tags: [expenses]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ── Payments ──────────────────────────────────────────────────────────────
+  /payments:
+    get:
+      operationId: listPayments
+      tags: [payments]
+      responses:
+        "200":
+          description: Payments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Payment"
+    post:
+      operationId: createPayment
+      tags: [payments]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PaymentInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+
+  /payments/{id}:
+    patch:
+      operationId: updatePayment
+      tags: [payments]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PaymentUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+    delete:
+      operationId: deletePayment
+      tags: [payments]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ── Shipping Rules ────────────────────────────────────────────────────────
+  /shipping-rules:
+    get:
+      operationId: listShippingRules
+      tags: [shipping]
+      responses:
+        "200":
+          description: Shipping rules
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ShippingRule"
+    post:
+      operationId: createShippingRule
+      tags: [shipping]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ShippingRuleInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShippingRule"
+
+  /shipping-rules/{id}:
+    patch:
+      operationId: updateShippingRule
+      tags: [shipping]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ShippingRuleUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShippingRule"
+    delete:
+      operationId: deleteShippingRule
+      tags: [shipping]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ── Reports / Dashboard ───────────────────────────────────────────────────
+  /reports/dashboard:
+    get:
+      operationId: getDashboardSummary
+      tags: [reports]
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /reports/sales:
+    get:
+      operationId: getSalesReport
+      tags: [reports]
+      parameters:
+        - name: from
+          in: query
+          schema:
+            type: string
+        - name: to
+          in: query
+          schema:
+            type: string
+        - name: groupBy
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Sales report
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SalesDataPoint"
+
+  /reports/orders-by-status:
+    get:
+      operationId: getOrdersByStatus
+      tags: [reports]
+      responses:
+        "200":
+          description: Orders grouped by status
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StatusCount"
+
+  /reports/orders-by-province:
+    get:
+      operationId: getOrdersByProvince
+      tags: [reports]
+      responses:
+        "200":
+          description: Orders grouped by province
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProvinceCount"
+
+  /reports/top-products:
+    get:
+      operationId: getTopProducts
+      tags: [reports]
+      responses:
+        "200":
+          description: Best-selling products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProductSalesStat"
+
+  /reports/expenses-by-category:
+    get:
+      operationId: getExpensesByCategory
+      tags: [reports]
+      parameters:
+        - name: from
+          in: query
+          schema:
+            type: string
+        - name: to
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Expenses grouped by category
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ExpenseCategory"
+
+  /reports/profit:
+    get:
+      operationId: getProfitReport
+      tags: [reports]
+      parameters:
+        - name: from
+          in: query
+          schema:
+            type: string
+        - name: to
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Profit report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProfitReport"
+
+  /reports/inventory-value:
+    get:
+      operationId: getInventoryValue
+      tags: [reports]
+      responses:
+        "200":
+          description: Inventory value
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InventoryValueReport"
+
+  # ── Settings ──────────────────────────────────────────────────────────────
+  /settings:
+    get:
+      operationId: getSettings
+      tags: [settings]
+      responses:
+        "200":
+          description: Settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppSettings"
+    patch:
+      operationId: updateSettings
+      tags: [settings]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AppSettingsUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppSettings"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
+    # ── Auth ──────────────────────────────────────────────────────────────
+    LoginCredentials:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+
+    AuthResponse:
+      type: object
+      required: [user, token]
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        token:
+          type: string
+
+    # ── Users ─────────────────────────────────────────────────────────────
+    User:
+      type: object
+      required: [id, username, role, nameAr, nameEn, isActive, createdAt]
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        role:
+          type: string
+          enum: [admin, employee]
+        nameAr:
+          type: string
+        nameEn:
+          type: string
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+
+    UserInput:
+      type: object
+      required: [username, password, role, nameAr, nameEn]
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+        role:
+          type: string
+          enum: [admin, employee]
+        nameAr:
+          type: string
+        nameEn:
+          type: string
+
+    UserUpdate:
+      type: object
+      properties:
+        role:
+          type: string
+          enum: [admin, employee]
+        nameAr:
+          type: string
+        nameEn:
+          type: string
+        isActive:
+          type: boolean
+        password:
+          type: ["string", "null"]
+
+    # ── Products ──────────────────────────────────────────────────────────
+    Product:
+      type: object
+      required: [id, nameAr, nameEn, category, defaultSellingPrice, defaultCost, sizes, colors, isActive, createdAt]
+      properties:
+        id:
+          type: integer
+        nameAr:
+          type: string
+        nameEn:
+          type: string
+        category:
+          type: string
+        defaultSellingPrice:
+          type: number
+        defaultCost:
+          type: number
+        sizes:
+          type: array
+          items:
+            type: string
+        colors:
+          type: array
+          items:
+            type: string
+        sizePriceOverrides:
+          type: ["string", "null"]
+        sizeCostOverrides:
+          type: ["string", "null"]
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+
+    ProductInput:
+      type: object
+      required: [nameAr, nameEn, category, defaultSellingPrice, defaultCost, sizes, colors]
+      properties:
+        nameAr:
+          type: string
+        nameEn:
+          type: string
+        category:
+          type: string
+        defaultSellingPrice:
+          type: number
+        defaultCost:
+          type: number
+        sizes:
+          type: array
+          items:
+            type: string
+        colors:
+          type: array
+          items:
+            type: string
+        sizePriceOverrides:
+          type: ["string", "null"]
+        sizeCostOverrides:
+          type: ["string", "null"]
+        isActive:
+          type: boolean
+
+    ProductUpdate:
+      type: object
+      properties:
+        nameAr:
+          type: string
+        nameEn:
+          type: string
+        category:
+          type: string
+        defaultSellingPrice:
+          type: number
+        defaultCost:
+          type: number
+        sizes:
+          type: array
+          items:
+            type: string
+        colors:
+          type: array
+          items:
+            type: string
+        sizePriceOverrides:
+          type: ["string", "null"]
+        sizeCostOverrides:
+          type: ["string", "null"]
+        isActive:
+          type: boolean
+
+    # ── Inventory ─────────────────────────────────────────────────────────
+    InventoryItem:
+      type: object
+      required: [id, productId, productNameAr, productNameEn, color, size, quantity, minStockAlert, costValue, createdAt]
+      properties:
+        id:
+          type: integer
+        productId:
+          type: integer
+        productNameAr:
+          type: string
+        productNameEn:
+          type: string
+        color:
+          type: string
+        size:
+          type: string
+        quantity:
+          type: integer
+        minStockAlert:
+          type: integer
+        costValue:
+          type: number
+        location:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    InventoryItemInput:
+      type: object
+      required: [productId, color, size, quantity, costValue]
+      properties:
+        productId:
+          type: integer
+        color:
+          type: string
+        size:
+          type: string
+        quantity:
+          type: integer
+        minStockAlert:
+          type: integer
+        costValue:
+          type: number
+        location:
+          type: ["string", "null"]
+
+    InventoryItemUpdate:
+      type: object
+      properties:
+        quantity:
+          type: integer
+        minStockAlert:
+          type: integer
+        costValue:
+          type: number
+        location:
+          type: ["string", "null"]
+
+    InventoryMovement:
+      type: object
+      required: [id, inventoryItemId, productNameAr, productNameEn, color, size, movementType, quantity, createdAt]
+      properties:
+        id:
+          type: integer
+        inventoryItemId:
+          type: integer
+        productNameAr:
+          type: string
+        productNameEn:
+          type: string
+        color:
+          type: string
+        size:
+          type: string
+        movementType:
+          type: string
+          enum: [stock_in, stock_out, return, manual_adjustment, manufacturing_output]
+        quantity:
+          type: integer
+        relatedOrderId:
+          type: ["integer", "null"]
+        relatedPurchaseId:
+          type: ["integer", "null"]
+        notes:
+          type: ["string", "null"]
+        userId:
+          type: integer
+        createdAt:
+          type: string
+
+    # ── Orders ────────────────────────────────────────────────────────────
+    Order:
+      type: object
+      required: [id, customerId, customerName, customerPhone1, province, city, address, productId, productNameAr, productNameEn, color, size, quantity, status, sellingPrice, customerShippingPrice, actualShippingCost, productCost, paymentMethod, orderDate, createdAt, createdByUserId]
+      properties:
+        id:
+          type: integer
+        customerId:
+          type: integer
+        customerName:
+          type: string
+        customerPhone1:
+          type: string
+        customerPhone2:
+          type: ["string", "null"]
+        province:
+          type: string
+        city:
+          type: ["string", "null"]
+        address:
+          type: string
+        productId:
+          type: integer
+        productNameAr:
+          type: string
+        productNameEn:
+          type: string
+        color:
+          type: string
+        size:
+          type: string
+        quantity:
+          type: integer
+        status:
+          type: string
+          enum: [pending, confirmed, shipped, delivered, returned, cancelled]
+        sellingPrice:
+          type: number
+        customerShippingPrice:
+          type: number
+        actualShippingCost:
+          type: number
+        productCost:
+          type: number
+        paymentMethod:
+          type: string
+        notes:
+          type: ["string", "null"]
+        orderSummaryAr:
+          type: ["string", "null"]
+        orderSummaryEn:
+          type: ["string", "null"]
+        orderDate:
+          type: string
+        createdAt:
+          type: string
+        createdByUserId:
+          type: integer
+
+    OrderInput:
+      type: object
+      required: [customerId, productId, color, size, quantity, province, address, paymentMethod, orderDate]
+      properties:
+        customerId:
+          type: integer
+        customerName:
+          type: string
+        customerPhone1:
+          type: string
+        customerPhone2:
+          type: ["string", "null"]
+        province:
+          type: string
+        city:
+          type: ["string", "null"]
+        address:
+          type: string
+        productId:
+          type: integer
+        color:
+          type: string
+        size:
+          type: string
+        quantity:
+          type: integer
+        status:
+          type: string
+          enum: [pending, confirmed, shipped, delivered, returned, cancelled]
+        sellingPrice:
+          type: number
+        customerShippingPrice:
+          type: number
+        actualShippingCost:
+          type: number
+        productCost:
+          type: number
+        paymentMethod:
+          type: string
+        notes:
+          type: ["string", "null"]
+        orderDate:
+          type: string
+
+    OrderUpdate:
+      type: object
+      properties:
+        customerName:
+          type: string
+        customerPhone1:
+          type: string
+        customerPhone2:
+          type: ["string", "null"]
+        province:
+          type: string
+        city:
+          type: ["string", "null"]
+        address:
+          type: string
+        color:
+          type: string
+        size:
+          type: string
+        quantity:
+          type: integer
+        sellingPrice:
+          type: number
+        customerShippingPrice:
+          type: number
+        actualShippingCost:
+          type: number
+        productCost:
+          type: number
+        paymentMethod:
+          type: string
+        notes:
+          type: ["string", "null"]
+
+    OrderStatusUpdate:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [pending, confirmed, shipped, delivered, returned, cancelled]
+
+    # ── Customers ─────────────────────────────────────────────────────────
+    Customer:
+      type: object
+      required: [id, name, phone1, province, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        phone1:
+          type: string
+        phone2:
+          type: ["string", "null"]
+        province:
+          type: string
+        address:
+          type: ["string", "null"]
+        totalOrders:
+          type: integer
+        totalAmountPaid:
+          type: number
+        returnedOrders:
+          type: integer
+        createdAt:
+          type: string
+
+    CustomerInput:
+      type: object
+      required: [name, phone1, province]
+      properties:
+        name:
+          type: string
+        phone1:
+          type: string
+        phone2:
+          type: ["string", "null"]
+        province:
+          type: string
+        address:
+          type: ["string", "null"]
+
+    CustomerUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        phone1:
+          type: string
+        phone2:
+          type: ["string", "null"]
+        province:
+          type: string
+        address:
+          type: ["string", "null"]
+
+    # ── Purchases ─────────────────────────────────────────────────────────
+    Purchase:
+      type: object
+      required: [id, supplierName, purchaseType, totalCost, paidAmount, remainingAmount, paymentMethod, purchaseDate, createdAt]
+      properties:
+        id:
+          type: integer
+        supplierName:
+          type: string
+        purchaseType:
+          type: string
+          enum: [ready_made, raw_materials, packaging, other]
+        items:
+          type: ["string", "null"]
+        totalCost:
+          type: number
+        paidAmount:
+          type: number
+        remainingAmount:
+          type: number
+        paymentMethod:
+          type: string
+        purchaseDate:
+          type: string
+        notes:
+          type: ["string", "null"]
+        addToInventory:
+          type: boolean
+        productId:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+
+    PurchaseInput:
+      type: object
+      required: [supplierName, purchaseType, totalCost, paidAmount, paymentMethod, purchaseDate]
+      properties:
+        supplierName:
+          type: string
+        purchaseType:
+          type: string
+          enum: [ready_made, raw_materials, packaging, other]
+        items:
+          type: ["string", "null"]
+        totalCost:
+          type: number
+        paidAmount:
+          type: number
+        paymentMethod:
+          type: string
+        purchaseDate:
+          type: string
+        notes:
+          type: ["string", "null"]
+        addToInventory:
+          type: boolean
+        productId:
+          type: ["integer", "null"]
+
+    PurchaseUpdate:
+      type: object
+      properties:
+        supplierName:
+          type: string
+        paidAmount:
+          type: number
+        notes:
+          type: ["string", "null"]
+
+    # ── Manufacturing ─────────────────────────────────────────────────────
+    ProductionBatch:
+      type: object
+      required: [id, batchNumber, productId, productNameAr, productNameEn, quantityPlanned, quantityProduced, factoryName, manufacturingCost, status, startDate, createdAt]
+      properties:
+        id:
+          type: integer
+        batchNumber:
+          type: string
+        productId:
+          type: integer
+        productNameAr:
+          type: string
+        productNameEn:
+          type: string
+        rawMaterial:
+          type: ["string", "null"]
+        quantityPlanned:
+          type: integer
+        quantityProduced:
+          type: integer
+        factoryName:
+          type: string
+        manufacturingCost:
+          type: number
+        additionalCosts:
+          type: number
+        paidAmount:
+          type: number
+        remainingDebt:
+          type: number
+        status:
+          type: string
+          enum: [planned, in_production, completed, cancelled]
+        startDate:
+          type: string
+        completionDate:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    ProductionBatchInput:
+      type: object
+      required: [productId, quantityPlanned, factoryName, manufacturingCost, startDate]
+      properties:
+        productId:
+          type: integer
+        rawMaterial:
+          type: ["string", "null"]
+        quantityPlanned:
+          type: integer
+        factoryName:
+          type: string
+        manufacturingCost:
+          type: number
+        additionalCosts:
+          type: number
+        paidAmount:
+          type: number
+        startDate:
+          type: string
+        notes:
+          type: ["string", "null"]
+
+    ProductionBatchUpdate:
+      type: object
+      properties:
+        quantityProduced:
+          type: integer
+        paidAmount:
+          type: number
+        additionalCosts:
+          type: number
+        status:
+          type: string
+          enum: [planned, in_production, completed, cancelled]
+        completionDate:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+
+    # ── Expenses ──────────────────────────────────────────────────────────
+    Expense:
+      type: object
+      required: [id, category, amount, date, paymentMethod, createdAt]
+      properties:
+        id:
+          type: integer
+        category:
+          type: string
+        amount:
+          type: number
+        date:
+          type: string
+        paymentMethod:
+          type: string
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    ExpenseInput:
+      type: object
+      required: [category, amount, date, paymentMethod]
+      properties:
+        category:
+          type: string
+        amount:
+          type: number
+        date:
+          type: string
+        paymentMethod:
+          type: string
+        notes:
+          type: ["string", "null"]
+
+    ExpenseUpdate:
+      type: object
+      properties:
+        category:
+          type: string
+        amount:
+          type: number
+        date:
+          type: string
+        paymentMethod:
+          type: string
+        notes:
+          type: ["string", "null"]
+
+    # ── Payments ──────────────────────────────────────────────────────────
+    Payment:
+      type: object
+      required: [id, direction, amount, source, date, createdAt]
+      properties:
+        id:
+          type: integer
+        direction:
+          type: string
+          enum: [incoming, outgoing]
+        amount:
+          type: number
+        source:
+          type: string
+        relatedOrderId:
+          type: ["integer", "null"]
+        date:
+          type: string
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    PaymentInput:
+      type: object
+      required: [direction, amount, source, date]
+      properties:
+        direction:
+          type: string
+          enum: [incoming, outgoing]
+        amount:
+          type: number
+        source:
+          type: string
+        relatedOrderId:
+          type: ["integer", "null"]
+        date:
+          type: string
+        notes:
+          type: ["string", "null"]
+
+    PaymentUpdate:
+      type: object
+      properties:
+        amount:
+          type: number
+        source:
+          type: string
+        notes:
+          type: ["string", "null"]
+
+    # ── Shipping Rules ────────────────────────────────────────────────────
+    ShippingRule:
+      type: object
+      required: [id, province, actualCost, customerPrice]
+      properties:
+        id:
+          type: integer
+        province:
+          type: string
+        provinceAr:
+          type: string
+        actualCost:
+          type: number
+        customerPrice:
+          type: number
+
+    ShippingRuleInput:
+      type: object
+      required: [province, provinceAr, actualCost, customerPrice]
+      properties:
+        province:
+          type: string
+        provinceAr:
+          type: string
+        actualCost:
+          type: number
+        customerPrice:
+          type: number
+
+    ShippingRuleUpdate:
+      type: object
+      properties:
+        actualCost:
+          type: number
+        customerPrice:
+          type: number
+
+    # ── Reports ───────────────────────────────────────────────────────────
+    DashboardSummary:
+      type: object
+      required: [totalRevenue, totalOrders, pendingOrders, shippedOrders, deliveredOrders, returnedOrders, totalCOGS, grossProfit, operatingExpenses, netProfit, inventoryValue, cashCollected, amountsOwed, factoryDebt]
+      properties:
+        totalRevenue:
+          type: number
+        totalOrders:
+          type: integer
+        pendingOrders:
+          type: integer
+        shippedOrders:
+          type: integer
+        deliveredOrders:
+          type: integer
+        returnedOrders:
+          type: integer
+        totalCOGS:
+          type: number
+        grossProfit:
+          type: number
+        operatingExpenses:
+          type: number
+        netProfit:
+          type: number
+        inventoryValue:
+          type: number
+        cashCollected:
+          type: number
+        amountsOwed:
+          type: number
+        factoryDebt:
+          type: number
+
+    SalesDataPoint:
+      type: object
+      required: [period, revenue, orders]
+      properties:
+        period:
+          type: string
+        revenue:
+          type: number
+        orders:
+          type: integer
+        cogs:
+          type: number
+        grossProfit:
+          type: number
+
+    StatusCount:
+      type: object
+      required: [status, count]
+      properties:
+        status:
+          type: string
+        count:
+          type: integer
+
+    ProvinceCount:
+      type: object
+      required: [province, count, revenue]
+      properties:
+        province:
+          type: string
+        count:
+          type: integer
+        revenue:
+          type: number
+
+    ProductSalesStat:
+      type: object
+      required: [productId, productNameAr, productNameEn, totalSold, totalRevenue]
+      properties:
+        productId:
+          type: integer
+        productNameAr:
+          type: string
+        productNameEn:
+          type: string
+        totalSold:
+          type: integer
+        totalRevenue:
+          type: number
+
+    ExpenseCategory:
+      type: object
+      required: [category, total]
+      properties:
+        category:
+          type: string
+        total:
+          type: number
+
+    ProfitReport:
+      type: object
+      required: [revenue, cogs, grossProfit, grossMargin, operatingExpenses, netProfit, shippingCollected, actualShippingCost, shippingProfitLoss]
+      properties:
+        revenue:
+          type: number
+        cogs:
+          type: number
+        grossProfit:
+          type: number
+        grossMargin:
+          type: number
+        operatingExpenses:
+          type: number
+        netProfit:
+          type: number
+        shippingCollected:
+          type: number
+        actualShippingCost:
+          type: number
+        shippingProfitLoss:
+          type: number
+
+    InventoryValueReport:
+      type: object
+      required: [totalValue, totalItems, totalUnits]
+      properties:
+        totalValue:
+          type: number
+        totalItems:
+          type: integer
+        totalUnits:
+          type: integer
+
+    # ── Settings ──────────────────────────────────────────────────────────
+    AppSettings:
+      type: object
+      required: [id, companyNameAr, companyNameEn, defaultLanguage]
+      properties:
+        id:
+          type: integer
+        companyNameAr:
+          type: string
+        companyNameEn:
+          type: string
+        defaultLanguage:
+          type: string
+          enum: [ar, en]
+        expenseCategories:
+          type: ["string", "null"]
+        paymentMethods:
+          type: ["string", "null"]
+
+    AppSettingsUpdate:
+      type: object
+      properties:
+        companyNameAr:
+          type: string
+        companyNameEn:
+          type: string
+        defaultLanguage:
+          type: string
+          enum: [ar, en]
+        expenseCategories:
+          type: ["string", "null"]
+        paymentMethods:
+          type: ["string", "null"]

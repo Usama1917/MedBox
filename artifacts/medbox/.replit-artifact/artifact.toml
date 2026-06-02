@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "MedBox"
+version = "1.0.0"
+id = "artifacts/medbox"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21674
+
+[services.development]
+run = "pnpm --filter @workspace/medbox run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/medbox", "run", "build" ]
+publicDir = "artifacts/medbox/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21674"
+BASE_PATH = "/"
