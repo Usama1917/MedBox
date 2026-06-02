@@ -8,4 +8,5 @@ export * from "./manufacturing";
 export * from "./expenses";
 export * from "./payments";
 export * from "./shipping";
+export * from "./shipping_settlements";
 export * from "./settings";

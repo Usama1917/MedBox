@@ -19,7 +19,7 @@ import ExpensesPage from "@/pages/ExpensesPage";
 import PaymentsPage from "@/pages/PaymentsPage";
 import ReportsPage from "@/pages/ReportsPage";
 import AccountingPage from "@/pages/AccountingPage";
-import ShippingRulesPage from "@/pages/ShippingRulesPage";
+import ShippingPage from "@/pages/ShippingPage";
 import SettingsPage from "@/pages/SettingsPage";
 import UsersPage from "@/pages/UsersPage";
 import NotFound from "@/pages/not-found";
@@ -64,7 +64,8 @@ function Router() {
         <Route path="/payments" component={() => <AdminRoute component={PaymentsPage} />} />
         <Route path="/reports" component={() => <AdminRoute component={ReportsPage} />} />
         <Route path="/accounting" component={() => <AdminRoute component={AccountingPage} />} />
-        <Route path="/shipping-rules" component={() => <AdminRoute component={ShippingRulesPage} />} />
+        <Route path="/shipping" component={() => <AdminRoute component={ShippingPage} />} />
+        <Route path="/shipping-rules" component={() => <AdminRoute component={ShippingPage} />} />
         <Route path="/settings" component={() => <AdminRoute component={SettingsPage} />} />
         <Route path="/users" component={() => <AdminRoute component={UsersPage} />} />
         <Route component={NotFound} />

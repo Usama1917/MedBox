@@ -1,5 +1,5 @@
 import { Router, IRouter } from "express";
-import { db, ordersTable, expensesTable, inventoryTable, productsTable, paymentsTable, productionBatchesTable } from "@workspace/db";
+import { db, ordersTable, expensesTable, inventoryTable, productsTable, paymentsTable, productionBatchesTable, shippingSettlementsTable } from "@workspace/db";
 import { requireAdmin } from "../lib/auth";
 
 const router: IRouter = Router();
@@ -143,6 +143,44 @@ router.get("/reports/inventory-value", requireAdmin, async (_req, res): Promise<
   const totalValue = items.reduce((s, i) => s + parseFloat(String(i.costValue)) * i.quantity, 0);
   const totalUnits = items.reduce((s, i) => s + i.quantity, 0);
   res.json({ totalValue, totalItems: items.length, totalUnits });
+});
+
+router.get("/reports/shipping", requireAdmin, async (_req, res): Promise<void> => {
+  const orders = await db.select().from(ordersTable);
+
+  const byStatusMap: Record<string, number> = {};
+  for (const o of orders) {
+    const ss = o.shippingStatus ?? "not_uploaded";
+    byStatusMap[ss] = (byStatusMap[ss] ?? 0) + 1;
+  }
+  const byStatus = Object.entries(byStatusMap).map(([shippingStatus, count]) => ({ shippingStatus, count }));
+
+  const sentOrders = orders.filter(o => !["not_uploaded", "ready_for_shipping"].includes(o.shippingStatus ?? "not_uploaded"));
+  const totalExpected = sentOrders.reduce((s, o) => s + parseFloat(String(o.sellingPrice)) * o.quantity + parseFloat(String(o.customerShippingPrice)), 0);
+  const totalCollected = orders.reduce((s, o) => s + parseFloat(String(o.collectedByCourier ?? "0")), 0);
+  const totalTransferred = orders.reduce((s, o) => s + parseFloat(String(o.transferredToUs ?? "0")), 0);
+  const totalUnsettled = totalExpected - totalTransferred;
+  const totalShippingCost = sentOrders.reduce((s, o) => s + parseFloat(String(o.actualShippingCost)), 0);
+  const shippingRevenue = sentOrders.reduce((s, o) => s + parseFloat(String(o.customerShippingPrice)), 0);
+  const shippingPL = shippingRevenue - totalShippingCost;
+
+  const returnedOrders = orders.filter(o => o.shippingStatus === "returned_to_sender");
+  const returnRate = sentOrders.length > 0 ? returnedOrders.length / sentOrders.length : 0;
+
+  const byProvinceMap: Record<string, { total: number; returned: number }> = {};
+  for (const o of sentOrders) {
+    if (!byProvinceMap[o.province]) byProvinceMap[o.province] = { total: 0, returned: 0 };
+    byProvinceMap[o.province].total++;
+    if (o.shippingStatus === "returned_to_sender") byProvinceMap[o.province].returned++;
+  }
+  const byProvince = Object.entries(byProvinceMap).map(([province, d]) => ({
+    province,
+    total: d.total,
+    returned: d.returned,
+    returnRate: d.total > 0 ? d.returned / d.total : 0,
+  })).sort((a, b) => b.returned - a.returned);
+
+  res.json({ byStatus, totalExpected, totalCollected, totalTransferred, totalUnsettled, totalShippingCost, shippingPL, returnRate, byProvince });
 });
 
 export default router;

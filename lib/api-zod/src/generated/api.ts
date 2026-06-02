@@ -308,11 +308,17 @@ export const ListOrdersResponseItem = zod.object({
   "color": zod.string(),
   "size": zod.string(),
   "quantity": zod.number(),
-  "status": zod.enum(['pending', 'confirmed', 'shipped', 'delivered', 'returned', 'cancelled']),
+  "status": zod.enum(['pending', 'confirmed', 'prepared', 'sent_to_shipping', 'shipped', 'delivered', 'returned', 'cancelled']),
+  "shippingStatus": zod.enum(['not_uploaded', 'ready_for_shipping', 'uploaded_to_company', 'picked_up_by_courier', 'in_transit', 'out_for_delivery', 'delivered', 'failed_delivery', 'returned_to_sender', 'partially_collected', 'collected', 'settled']),
+  "shippingCompanyName": zod.string().nullish(),
+  "shippingTrackingCode": zod.string().nullish(),
   "sellingPrice": zod.number(),
   "customerShippingPrice": zod.number(),
   "actualShippingCost": zod.number(),
   "productCost": zod.number(),
+  "collectedByCourier": zod.number(),
+  "transferredToUs": zod.number(),
+  "settlementId": zod.number().nullish(),
   "paymentMethod": zod.string(),
   "notes": zod.string().nullish(),
   "orderSummaryAr": zod.string().nullish(),
@@ -366,11 +372,17 @@ export const GetOrderResponse = zod.object({
   "color": zod.string(),
   "size": zod.string(),
   "quantity": zod.number(),
-  "status": zod.enum(['pending', 'confirmed', 'shipped', 'delivered', 'returned', 'cancelled']),
+  "status": zod.enum(['pending', 'confirmed', 'prepared', 'sent_to_shipping', 'shipped', 'delivered', 'returned', 'cancelled']),
+  "shippingStatus": zod.enum(['not_uploaded', 'ready_for_shipping', 'uploaded_to_company', 'picked_up_by_courier', 'in_transit', 'out_for_delivery', 'delivered', 'failed_delivery', 'returned_to_sender', 'partially_collected', 'collected', 'settled']),
+  "shippingCompanyName": zod.string().nullish(),
+  "shippingTrackingCode": zod.string().nullish(),
   "sellingPrice": zod.number(),
   "customerShippingPrice": zod.number(),
   "actualShippingCost": zod.number(),
   "productCost": zod.number(),
+  "collectedByCourier": zod.number(),
+  "transferredToUs": zod.number(),
+  "settlementId": zod.number().nullish(),
   "paymentMethod": zod.string(),
   "notes": zod.string().nullish(),
   "orderSummaryAr": zod.string().nullish(),
@@ -418,11 +430,17 @@ export const UpdateOrderResponse = zod.object({
   "color": zod.string(),
   "size": zod.string(),
   "quantity": zod.number(),
-  "status": zod.enum(['pending', 'confirmed', 'shipped', 'delivered', 'returned', 'cancelled']),
+  "status": zod.enum(['pending', 'confirmed', 'prepared', 'sent_to_shipping', 'shipped', 'delivered', 'returned', 'cancelled']),
+  "shippingStatus": zod.enum(['not_uploaded', 'ready_for_shipping', 'uploaded_to_company', 'picked_up_by_courier', 'in_transit', 'out_for_delivery', 'delivered', 'failed_delivery', 'returned_to_sender', 'partially_collected', 'collected', 'settled']),
+  "shippingCompanyName": zod.string().nullish(),
+  "shippingTrackingCode": zod.string().nullish(),
   "sellingPrice": zod.number(),
   "customerShippingPrice": zod.number(),
   "actualShippingCost": zod.number(),
   "productCost": zod.number(),
+  "collectedByCourier": zod.number(),
+  "transferredToUs": zod.number(),
+  "settlementId": zod.number().nullish(),
   "paymentMethod": zod.string(),
   "notes": zod.string().nullish(),
   "orderSummaryAr": zod.string().nullish(),
@@ -461,11 +479,17 @@ export const UpdateOrderStatusResponse = zod.object({
   "color": zod.string(),
   "size": zod.string(),
   "quantity": zod.number(),
-  "status": zod.enum(['pending', 'confirmed', 'shipped', 'delivered', 'returned', 'cancelled']),
+  "status": zod.enum(['pending', 'confirmed', 'prepared', 'sent_to_shipping', 'shipped', 'delivered', 'returned', 'cancelled']),
+  "shippingStatus": zod.enum(['not_uploaded', 'ready_for_shipping', 'uploaded_to_company', 'picked_up_by_courier', 'in_transit', 'out_for_delivery', 'delivered', 'failed_delivery', 'returned_to_sender', 'partially_collected', 'collected', 'settled']),
+  "shippingCompanyName": zod.string().nullish(),
+  "shippingTrackingCode": zod.string().nullish(),
   "sellingPrice": zod.number(),
   "customerShippingPrice": zod.number(),
   "actualShippingCost": zod.number(),
   "productCost": zod.number(),
+  "collectedByCourier": zod.number(),
+  "transferredToUs": zod.number(),
+  "settlementId": zod.number().nullish(),
   "paymentMethod": zod.string(),
   "notes": zod.string().nullish(),
   "orderSummaryAr": zod.string().nullish(),
@@ -473,6 +497,171 @@ export const UpdateOrderStatusResponse = zod.object({
   "orderDate": zod.string(),
   "createdAt": zod.string(),
   "createdByUserId": zod.number()
+})
+
+
+export const UpdateOrderShippingStatusParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateOrderShippingStatusBody = zod.object({
+  "shippingStatus": zod.enum(['not_uploaded', 'ready_for_shipping', 'uploaded_to_company', 'picked_up_by_courier', 'in_transit', 'out_for_delivery', 'delivered', 'failed_delivery', 'returned_to_sender', 'partially_collected', 'collected', 'settled']),
+  "shippingCompanyName": zod.string().optional(),
+  "shippingTrackingCode": zod.string().optional(),
+  "collectedByCourier": zod.number().optional(),
+  "transferredToUs": zod.number().optional(),
+  "settlementId": zod.number().optional()
+})
+
+export const UpdateOrderShippingStatusResponse = zod.object({
+  "id": zod.number(),
+  "customerId": zod.number(),
+  "customerName": zod.string(),
+  "customerPhone1": zod.string(),
+  "customerPhone2": zod.string().nullish(),
+  "province": zod.string(),
+  "city": zod.string().nullable(),
+  "address": zod.string(),
+  "productId": zod.number(),
+  "productNameAr": zod.string(),
+  "productNameEn": zod.string(),
+  "color": zod.string(),
+  "size": zod.string(),
+  "quantity": zod.number(),
+  "status": zod.enum(['pending', 'confirmed', 'prepared', 'sent_to_shipping', 'shipped', 'delivered', 'returned', 'cancelled']),
+  "shippingStatus": zod.enum(['not_uploaded', 'ready_for_shipping', 'uploaded_to_company', 'picked_up_by_courier', 'in_transit', 'out_for_delivery', 'delivered', 'failed_delivery', 'returned_to_sender', 'partially_collected', 'collected', 'settled']),
+  "shippingCompanyName": zod.string().nullish(),
+  "shippingTrackingCode": zod.string().nullish(),
+  "sellingPrice": zod.number(),
+  "customerShippingPrice": zod.number(),
+  "actualShippingCost": zod.number(),
+  "productCost": zod.number(),
+  "collectedByCourier": zod.number(),
+  "transferredToUs": zod.number(),
+  "settlementId": zod.number().nullish(),
+  "paymentMethod": zod.string(),
+  "notes": zod.string().nullish(),
+  "orderSummaryAr": zod.string().nullish(),
+  "orderSummaryEn": zod.string().nullish(),
+  "orderDate": zod.string(),
+  "createdAt": zod.string(),
+  "createdByUserId": zod.number()
+})
+
+
+export const ExportOrdersForShippingBody = zod.object({
+  "orderIds": zod.array(zod.number()),
+  "shippingCompanyName": zod.string()
+})
+
+export const ExportOrdersForShippingResponse = zod.object({
+  "orders": zod.array(zod.object({
+  "id": zod.number(),
+  "customerId": zod.number(),
+  "customerName": zod.string(),
+  "customerPhone1": zod.string(),
+  "customerPhone2": zod.string().nullish(),
+  "province": zod.string(),
+  "city": zod.string().nullable(),
+  "address": zod.string(),
+  "productId": zod.number(),
+  "productNameAr": zod.string(),
+  "productNameEn": zod.string(),
+  "color": zod.string(),
+  "size": zod.string(),
+  "quantity": zod.number(),
+  "status": zod.enum(['pending', 'confirmed', 'prepared', 'sent_to_shipping', 'shipped', 'delivered', 'returned', 'cancelled']),
+  "shippingStatus": zod.enum(['not_uploaded', 'ready_for_shipping', 'uploaded_to_company', 'picked_up_by_courier', 'in_transit', 'out_for_delivery', 'delivered', 'failed_delivery', 'returned_to_sender', 'partially_collected', 'collected', 'settled']),
+  "shippingCompanyName": zod.string().nullish(),
+  "shippingTrackingCode": zod.string().nullish(),
+  "sellingPrice": zod.number(),
+  "customerShippingPrice": zod.number(),
+  "actualShippingCost": zod.number(),
+  "productCost": zod.number(),
+  "collectedByCourier": zod.number(),
+  "transferredToUs": zod.number(),
+  "settlementId": zod.number().nullish(),
+  "paymentMethod": zod.string(),
+  "notes": zod.string().nullish(),
+  "orderSummaryAr": zod.string().nullish(),
+  "orderSummaryEn": zod.string().nullish(),
+  "orderDate": zod.string(),
+  "createdAt": zod.string(),
+  "createdByUserId": zod.number()
+})),
+  "count": zod.number()
+})
+
+
+export const BulkUpdateShippingStatusBody = zod.object({
+  "orderIds": zod.array(zod.number()),
+  "shippingStatus": zod.string(),
+  "shippingCompanyName": zod.string().optional()
+})
+
+export const BulkUpdateShippingStatusResponse = zod.object({
+  "updated": zod.number()
+})
+
+
+export const ListShippingSettlementsResponseItem = zod.object({
+  "id": zod.number(),
+  "shippingCompanyName": zod.string(),
+  "settlementDate": zod.string(),
+  "transferredAmount": zod.number(),
+  "expectedAmount": zod.number(),
+  "paymentMethod": zod.string().nullish(),
+  "bank": zod.string().nullish(),
+  "orderIds": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+export const ListShippingSettlementsResponse = zod.array(ListShippingSettlementsResponseItem)
+
+
+export const CreateShippingSettlementBody = zod.object({
+  "shippingCompanyName": zod.string(),
+  "settlementDate": zod.string(),
+  "transferredAmount": zod.number(),
+  "expectedAmount": zod.number(),
+  "paymentMethod": zod.string().optional(),
+  "bank": zod.string().optional(),
+  "orderIds": zod.string().optional(),
+  "notes": zod.string().optional()
+})
+
+
+export const UpdateShippingSettlementParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateShippingSettlementBody = zod.object({
+  "shippingCompanyName": zod.string().optional(),
+  "settlementDate": zod.string().optional(),
+  "transferredAmount": zod.number().optional(),
+  "expectedAmount": zod.number().optional(),
+  "paymentMethod": zod.string().optional(),
+  "bank": zod.string().optional(),
+  "orderIds": zod.string().optional(),
+  "notes": zod.string().optional()
+})
+
+export const UpdateShippingSettlementResponse = zod.object({
+  "id": zod.number(),
+  "shippingCompanyName": zod.string(),
+  "settlementDate": zod.string(),
+  "transferredAmount": zod.number(),
+  "expectedAmount": zod.number(),
+  "paymentMethod": zod.string().nullish(),
+  "bank": zod.string().nullish(),
+  "orderIds": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+
+
+export const DeleteShippingSettlementParams = zod.object({
+  "id": zod.coerce.number()
 })
 
 
@@ -867,6 +1056,27 @@ export const UpdateShippingRuleResponse = zod.object({
 
 export const DeleteShippingRuleParams = zod.object({
   "id": zod.coerce.number()
+})
+
+
+export const GetShippingReportResponse = zod.object({
+  "byStatus": zod.array(zod.object({
+  "shippingStatus": zod.string(),
+  "count": zod.number()
+})),
+  "totalExpected": zod.number(),
+  "totalCollected": zod.number(),
+  "totalTransferred": zod.number(),
+  "totalUnsettled": zod.number(),
+  "totalShippingCost": zod.number(),
+  "shippingPL": zod.number(),
+  "returnRate": zod.number(),
+  "byProvince": zod.array(zod.object({
+  "province": zod.string().optional(),
+  "total": zod.number().optional(),
+  "returned": zod.number().optional(),
+  "returnRate": zod.number().optional()
+})).optional()
 })
 
 

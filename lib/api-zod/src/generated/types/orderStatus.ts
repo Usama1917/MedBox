@@ -12,6 +12,8 @@ export type OrderStatus = typeof OrderStatus[keyof typeof OrderStatus];
 export const OrderStatus = {
   pending: 'pending',
   confirmed: 'confirmed',
+  prepared: 'prepared',
+  sent_to_shipping: 'sent_to_shipping',
   shipped: 'shipped',
   delivered: 'delivered',
   returned: 'returned',

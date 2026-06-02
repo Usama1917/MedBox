@@ -5,6 +5,7 @@
  * MedBox business management API
  * OpenAPI spec version: 0.1.0
  */
+import type { OrderShippingStatus } from './orderShippingStatus';
 import type { OrderStatus } from './orderStatus';
 
 export interface Order {
@@ -25,10 +26,19 @@ export interface Order {
   size: string;
   quantity: number;
   status: OrderStatus;
+  shippingStatus: OrderShippingStatus;
+  /** @nullable */
+  shippingCompanyName?: string | null;
+  /** @nullable */
+  shippingTrackingCode?: string | null;
   sellingPrice: number;
   customerShippingPrice: number;
   actualShippingCost: number;
   productCost: number;
+  collectedByCourier: number;
+  transferredToUs: number;
+  /** @nullable */
+  settlementId?: number | null;
   paymentMethod: string;
   /** @nullable */
   notes?: string | null;

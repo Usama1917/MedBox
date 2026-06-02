@@ -23,6 +23,8 @@ import type {
   AppSettings,
   AppSettingsUpdate,
   AuthResponse,
+  BulkShippingStatusUpdate,
+  BulkUpdateShippingStatus200,
   Customer,
   CustomerInput,
   CustomerUpdate,
@@ -31,6 +33,7 @@ import type {
   ExpenseCategory,
   ExpenseInput,
   ExpenseUpdate,
+  ExportOrdersForShipping200,
   GetExpensesByCategoryParams,
   GetProfitReportParams,
   GetSalesReportParams,
@@ -46,6 +49,7 @@ import type {
   LoginCredentials,
   Order,
   OrderInput,
+  OrderShippingStatusUpdate,
   OrderStatusUpdate,
   OrderUpdate,
   Payment,
@@ -64,9 +68,14 @@ import type {
   PurchaseInput,
   PurchaseUpdate,
   SalesDataPoint,
+  ShippingExportRequest,
+  ShippingReport,
   ShippingRule,
   ShippingRuleInput,
   ShippingRuleUpdate,
+  ShippingSettlement,
+  ShippingSettlementInput,
+  ShippingSettlementUpdate,
   StatusCount,
   User,
   UserInput,
@@ -1790,6 +1799,468 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       return useMutation(getUpdateOrderStatusMutationOptions(options));
     }
 
+export const getUpdateOrderShippingStatusUrl = (id: number,) => {
+
+
+
+
+  return `/api/orders/${id}/shipping-status`
+}
+
+export const updateOrderShippingStatus = async (id: number,
+    orderShippingStatusUpdate: OrderShippingStatusUpdate, options?: RequestInit): Promise<Order> => {
+
+  return customFetch<Order>(getUpdateOrderShippingStatusUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      orderShippingStatusUpdate,)
+  }
+);}
+
+
+
+
+export const getUpdateOrderShippingStatusMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateOrderShippingStatus>>, TError,{id: number;data: BodyType<OrderShippingStatusUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateOrderShippingStatus>>, TError,{id: number;data: BodyType<OrderShippingStatusUpdate>}, TContext> => {
+
+const mutationKey = ['updateOrderShippingStatus'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateOrderShippingStatus>>, {id: number;data: BodyType<OrderShippingStatusUpdate>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateOrderShippingStatus(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateOrderShippingStatusMutationResult = NonNullable<Awaited<ReturnType<typeof updateOrderShippingStatus>>>
+    export type UpdateOrderShippingStatusMutationBody = BodyType<OrderShippingStatusUpdate>
+    export type UpdateOrderShippingStatusMutationError = ErrorType<unknown>
+
+    export const useUpdateOrderShippingStatus = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateOrderShippingStatus>>, TError,{id: number;data: BodyType<OrderShippingStatusUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateOrderShippingStatus>>,
+        TError,
+        {id: number;data: BodyType<OrderShippingStatusUpdate>},
+        TContext
+      > => {
+      return useMutation(getUpdateOrderShippingStatusMutationOptions(options));
+    }
+
+export const getExportOrdersForShippingUrl = () => {
+
+
+
+
+  return `/api/orders/shipping-export`
+}
+
+export const exportOrdersForShipping = async (shippingExportRequest: ShippingExportRequest, options?: RequestInit): Promise<ExportOrdersForShipping200> => {
+
+  return customFetch<ExportOrdersForShipping200>(getExportOrdersForShippingUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      shippingExportRequest,)
+  }
+);}
+
+
+
+
+export const getExportOrdersForShippingMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof exportOrdersForShipping>>, TError,{data: BodyType<ShippingExportRequest>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof exportOrdersForShipping>>, TError,{data: BodyType<ShippingExportRequest>}, TContext> => {
+
+const mutationKey = ['exportOrdersForShipping'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof exportOrdersForShipping>>, {data: BodyType<ShippingExportRequest>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  exportOrdersForShipping(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ExportOrdersForShippingMutationResult = NonNullable<Awaited<ReturnType<typeof exportOrdersForShipping>>>
+    export type ExportOrdersForShippingMutationBody = BodyType<ShippingExportRequest>
+    export type ExportOrdersForShippingMutationError = ErrorType<unknown>
+
+    export const useExportOrdersForShipping = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof exportOrdersForShipping>>, TError,{data: BodyType<ShippingExportRequest>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof exportOrdersForShipping>>,
+        TError,
+        {data: BodyType<ShippingExportRequest>},
+        TContext
+      > => {
+      return useMutation(getExportOrdersForShippingMutationOptions(options));
+    }
+
+export const getBulkUpdateShippingStatusUrl = () => {
+
+
+
+
+  return `/api/orders/bulk-shipping-status`
+}
+
+export const bulkUpdateShippingStatus = async (bulkShippingStatusUpdate: BulkShippingStatusUpdate, options?: RequestInit): Promise<BulkUpdateShippingStatus200> => {
+
+  return customFetch<BulkUpdateShippingStatus200>(getBulkUpdateShippingStatusUrl(),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      bulkShippingStatusUpdate,)
+  }
+);}
+
+
+
+
+export const getBulkUpdateShippingStatusMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof bulkUpdateShippingStatus>>, TError,{data: BodyType<BulkShippingStatusUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof bulkUpdateShippingStatus>>, TError,{data: BodyType<BulkShippingStatusUpdate>}, TContext> => {
+
+const mutationKey = ['bulkUpdateShippingStatus'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof bulkUpdateShippingStatus>>, {data: BodyType<BulkShippingStatusUpdate>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  bulkUpdateShippingStatus(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type BulkUpdateShippingStatusMutationResult = NonNullable<Awaited<ReturnType<typeof bulkUpdateShippingStatus>>>
+    export type BulkUpdateShippingStatusMutationBody = BodyType<BulkShippingStatusUpdate>
+    export type BulkUpdateShippingStatusMutationError = ErrorType<unknown>
+
+    export const useBulkUpdateShippingStatus = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof bulkUpdateShippingStatus>>, TError,{data: BodyType<BulkShippingStatusUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof bulkUpdateShippingStatus>>,
+        TError,
+        {data: BodyType<BulkShippingStatusUpdate>},
+        TContext
+      > => {
+      return useMutation(getBulkUpdateShippingStatusMutationOptions(options));
+    }
+
+export const getListShippingSettlementsUrl = () => {
+
+
+
+
+  return `/api/shipping-settlements`
+}
+
+export const listShippingSettlements = async ( options?: RequestInit): Promise<ShippingSettlement[]> => {
+
+  return customFetch<ShippingSettlement[]>(getListShippingSettlementsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListShippingSettlementsQueryKey = () => {
+    return [
+    `/api/shipping-settlements`
+    ] as const;
+    }
+
+
+export const getListShippingSettlementsQueryOptions = <TData = Awaited<ReturnType<typeof listShippingSettlements>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listShippingSettlements>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListShippingSettlementsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listShippingSettlements>>> = ({ signal }) => listShippingSettlements({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listShippingSettlements>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListShippingSettlementsQueryResult = NonNullable<Awaited<ReturnType<typeof listShippingSettlements>>>
+export type ListShippingSettlementsQueryError = ErrorType<unknown>
+
+
+
+export function useListShippingSettlements<TData = Awaited<ReturnType<typeof listShippingSettlements>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listShippingSettlements>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListShippingSettlementsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getCreateShippingSettlementUrl = () => {
+
+
+
+
+  return `/api/shipping-settlements`
+}
+
+export const createShippingSettlement = async (shippingSettlementInput: ShippingSettlementInput, options?: RequestInit): Promise<ShippingSettlement> => {
+
+  return customFetch<ShippingSettlement>(getCreateShippingSettlementUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      shippingSettlementInput,)
+  }
+);}
+
+
+
+
+export const getCreateShippingSettlementMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createShippingSettlement>>, TError,{data: BodyType<ShippingSettlementInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createShippingSettlement>>, TError,{data: BodyType<ShippingSettlementInput>}, TContext> => {
+
+const mutationKey = ['createShippingSettlement'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createShippingSettlement>>, {data: BodyType<ShippingSettlementInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createShippingSettlement(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateShippingSettlementMutationResult = NonNullable<Awaited<ReturnType<typeof createShippingSettlement>>>
+    export type CreateShippingSettlementMutationBody = BodyType<ShippingSettlementInput>
+    export type CreateShippingSettlementMutationError = ErrorType<unknown>
+
+    export const useCreateShippingSettlement = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createShippingSettlement>>, TError,{data: BodyType<ShippingSettlementInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createShippingSettlement>>,
+        TError,
+        {data: BodyType<ShippingSettlementInput>},
+        TContext
+      > => {
+      return useMutation(getCreateShippingSettlementMutationOptions(options));
+    }
+
+export const getUpdateShippingSettlementUrl = (id: number,) => {
+
+
+
+
+  return `/api/shipping-settlements/${id}`
+}
+
+export const updateShippingSettlement = async (id: number,
+    shippingSettlementUpdate: ShippingSettlementUpdate, options?: RequestInit): Promise<ShippingSettlement> => {
+
+  return customFetch<ShippingSettlement>(getUpdateShippingSettlementUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      shippingSettlementUpdate,)
+  }
+);}
+
+
+
+
+export const getUpdateShippingSettlementMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateShippingSettlement>>, TError,{id: number;data: BodyType<ShippingSettlementUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateShippingSettlement>>, TError,{id: number;data: BodyType<ShippingSettlementUpdate>}, TContext> => {
+
+const mutationKey = ['updateShippingSettlement'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateShippingSettlement>>, {id: number;data: BodyType<ShippingSettlementUpdate>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateShippingSettlement(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateShippingSettlementMutationResult = NonNullable<Awaited<ReturnType<typeof updateShippingSettlement>>>
+    export type UpdateShippingSettlementMutationBody = BodyType<ShippingSettlementUpdate>
+    export type UpdateShippingSettlementMutationError = ErrorType<unknown>
+
+    export const useUpdateShippingSettlement = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateShippingSettlement>>, TError,{id: number;data: BodyType<ShippingSettlementUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateShippingSettlement>>,
+        TError,
+        {id: number;data: BodyType<ShippingSettlementUpdate>},
+        TContext
+      > => {
+      return useMutation(getUpdateShippingSettlementMutationOptions(options));
+    }
+
+export const getDeleteShippingSettlementUrl = (id: number,) => {
+
+
+
+
+  return `/api/shipping-settlements/${id}`
+}
+
+export const deleteShippingSettlement = async (id: number, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteShippingSettlementUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteShippingSettlementMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteShippingSettlement>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteShippingSettlement>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['deleteShippingSettlement'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteShippingSettlement>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteShippingSettlement(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteShippingSettlementMutationResult = NonNullable<Awaited<ReturnType<typeof deleteShippingSettlement>>>
+
+    export type DeleteShippingSettlementMutationError = ErrorType<unknown>
+
+    export const useDeleteShippingSettlement = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteShippingSettlement>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteShippingSettlement>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getDeleteShippingSettlementMutationOptions(options));
+    }
+
 export const getListCustomersUrl = (params?: ListCustomersParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -3420,6 +3891,77 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getDeleteShippingRuleMutationOptions(options));
     }
+
+export const getGetShippingReportUrl = () => {
+
+
+
+
+  return `/api/reports/shipping`
+}
+
+export const getShippingReport = async ( options?: RequestInit): Promise<ShippingReport> => {
+
+  return customFetch<ShippingReport>(getGetShippingReportUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetShippingReportQueryKey = () => {
+    return [
+    `/api/reports/shipping`
+    ] as const;
+    }
+
+
+export const getGetShippingReportQueryOptions = <TData = Awaited<ReturnType<typeof getShippingReport>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getShippingReport>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetShippingReportQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getShippingReport>>> = ({ signal }) => getShippingReport({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getShippingReport>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetShippingReportQueryResult = NonNullable<Awaited<ReturnType<typeof getShippingReport>>>
+export type GetShippingReportQueryError = ErrorType<unknown>
+
+
+
+export function useGetShippingReport<TData = Awaited<ReturnType<typeof getShippingReport>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getShippingReport>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetShippingReportQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
 
 export const getGetDashboardSummaryUrl = () => {
 

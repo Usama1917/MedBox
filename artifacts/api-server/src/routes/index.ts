@@ -11,6 +11,7 @@ import manufacturingRouter from "./manufacturing";
 import expensesRouter from "./expenses";
 import paymentsRouter from "./payments";
 import shippingRouter from "./shipping";
+import shippingSettlementsRouter from "./shipping-settlements";
 import reportsRouter from "./reports";
 import settingsRouter from "./settings";
 
@@ -28,6 +29,7 @@ router.use(manufacturingRouter);
 router.use(expensesRouter);
 router.use(paymentsRouter);
 router.use(shippingRouter);
+router.use(shippingSettlementsRouter);
 router.use(reportsRouter);
 router.use(settingsRouter);
 

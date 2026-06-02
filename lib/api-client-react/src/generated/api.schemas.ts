@@ -187,10 +187,30 @@ export type OrderStatus = typeof OrderStatus[keyof typeof OrderStatus];
 export const OrderStatus = {
   pending: 'pending',
   confirmed: 'confirmed',
+  prepared: 'prepared',
+  sent_to_shipping: 'sent_to_shipping',
   shipped: 'shipped',
   delivered: 'delivered',
   returned: 'returned',
   cancelled: 'cancelled',
+} as const;
+
+export type OrderShippingStatus = typeof OrderShippingStatus[keyof typeof OrderShippingStatus];
+
+
+export const OrderShippingStatus = {
+  not_uploaded: 'not_uploaded',
+  ready_for_shipping: 'ready_for_shipping',
+  uploaded_to_company: 'uploaded_to_company',
+  picked_up_by_courier: 'picked_up_by_courier',
+  in_transit: 'in_transit',
+  out_for_delivery: 'out_for_delivery',
+  delivered: 'delivered',
+  failed_delivery: 'failed_delivery',
+  returned_to_sender: 'returned_to_sender',
+  partially_collected: 'partially_collected',
+  collected: 'collected',
+  settled: 'settled',
 } as const;
 
 export interface Order {
@@ -211,10 +231,19 @@ export interface Order {
   size: string;
   quantity: number;
   status: OrderStatus;
+  shippingStatus: OrderShippingStatus;
+  /** @nullable */
+  shippingCompanyName?: string | null;
+  /** @nullable */
+  shippingTrackingCode?: string | null;
   sellingPrice: number;
   customerShippingPrice: number;
   actualShippingCost: number;
   productCost: number;
+  collectedByCourier: number;
+  transferredToUs: number;
+  /** @nullable */
+  settlementId?: number | null;
   paymentMethod: string;
   /** @nullable */
   notes?: string | null;
@@ -543,6 +572,107 @@ export interface PaymentUpdate {
   notes?: string | null;
 }
 
+export type OrderShippingStatusUpdateShippingStatus = typeof OrderShippingStatusUpdateShippingStatus[keyof typeof OrderShippingStatusUpdateShippingStatus];
+
+
+export const OrderShippingStatusUpdateShippingStatus = {
+  not_uploaded: 'not_uploaded',
+  ready_for_shipping: 'ready_for_shipping',
+  uploaded_to_company: 'uploaded_to_company',
+  picked_up_by_courier: 'picked_up_by_courier',
+  in_transit: 'in_transit',
+  out_for_delivery: 'out_for_delivery',
+  delivered: 'delivered',
+  failed_delivery: 'failed_delivery',
+  returned_to_sender: 'returned_to_sender',
+  partially_collected: 'partially_collected',
+  collected: 'collected',
+  settled: 'settled',
+} as const;
+
+export interface OrderShippingStatusUpdate {
+  shippingStatus: OrderShippingStatusUpdateShippingStatus;
+  shippingCompanyName?: string;
+  shippingTrackingCode?: string;
+  collectedByCourier?: number;
+  transferredToUs?: number;
+  settlementId?: number;
+}
+
+export interface ShippingExportRequest {
+  orderIds: number[];
+  shippingCompanyName: string;
+}
+
+export interface BulkShippingStatusUpdate {
+  orderIds: number[];
+  shippingStatus: string;
+  shippingCompanyName?: string;
+}
+
+export interface ShippingSettlement {
+  id: number;
+  shippingCompanyName: string;
+  settlementDate: string;
+  transferredAmount: number;
+  expectedAmount: number;
+  /** @nullable */
+  paymentMethod?: string | null;
+  /** @nullable */
+  bank?: string | null;
+  /** @nullable */
+  orderIds?: string | null;
+  /** @nullable */
+  notes?: string | null;
+  createdAt: string;
+}
+
+export interface ShippingSettlementInput {
+  shippingCompanyName: string;
+  settlementDate: string;
+  transferredAmount: number;
+  expectedAmount: number;
+  paymentMethod?: string;
+  bank?: string;
+  orderIds?: string;
+  notes?: string;
+}
+
+export interface ShippingSettlementUpdate {
+  shippingCompanyName?: string;
+  settlementDate?: string;
+  transferredAmount?: number;
+  expectedAmount?: number;
+  paymentMethod?: string;
+  bank?: string;
+  orderIds?: string;
+  notes?: string;
+}
+
+export type ShippingReportByStatusItem = {
+  shippingStatus: string;
+  count: number;
+};
+
+export type ShippingReportByProvinceItem = {
+  province?: string;
+  total?: number;
+  returned?: number;
+  returnRate?: number;
+};
+
+export interface ShippingReport {
+  byStatus: ShippingReportByStatusItem[];
+  totalExpected: number;
+  totalCollected: number;
+  totalTransferred: number;
+  totalUnsettled: number;
+  totalShippingCost: number;
+  shippingPL: number;
+  returnRate: number;
+  byProvince?: ShippingReportByProvinceItem[];
+}
+
 export interface ShippingRule {
   id: number;
   province: string;
@@ -672,6 +802,15 @@ status?: string;
 customerId?: number;
 from?: string;
 to?: string;
+};
+
+export type ExportOrdersForShipping200 = {
+  orders: Order[];
+  count: number;
+};
+
+export type BulkUpdateShippingStatus200 = {
+  updated: number;
 };
 
 export type ListCustomersParams = {

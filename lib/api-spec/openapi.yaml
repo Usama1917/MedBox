@@ -452,6 +452,145 @@ paths:
               schema:
                 $ref: "#/components/schemas/Order"
 
+  /orders/{id}/shipping-status:
+    patch:
+      operationId: updateOrderShippingStatus
+      tags: [orders]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderShippingStatusUpdate"
+      responses:
+        "200":
+          description: Shipping status updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+  /orders/shipping-export:
+    post:
+      operationId: exportOrdersForShipping
+      tags: [orders]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ShippingExportRequest"
+      responses:
+        "200":
+          description: Export data + marks orders as uploaded
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [orders, count]
+                properties:
+                  orders:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Order"
+                  count:
+                    type: integer
+
+  /orders/bulk-shipping-status:
+    patch:
+      operationId: bulkUpdateShippingStatus
+      tags: [orders]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BulkShippingStatusUpdate"
+      responses:
+        "200":
+          description: Updated count
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [updated]
+                properties:
+                  updated:
+                    type: integer
+
+  # ── Shipping Settlements ──────────────────────────────────────────────────
+  /shipping-settlements:
+    get:
+      operationId: listShippingSettlements
+      tags: [shipping]
+      responses:
+        "200":
+          description: List of settlements
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ShippingSettlement"
+    post:
+      operationId: createShippingSettlement
+      tags: [shipping]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ShippingSettlementInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShippingSettlement"
+
+  /shipping-settlements/{id}:
+    patch:
+      operationId: updateShippingSettlement
+      tags: [shipping]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ShippingSettlementUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShippingSettlement"
+    delete:
+      operationId: deleteShippingSettlement
+      tags: [shipping]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
   # ── Customers ─────────────────────────────────────────────────────────────
   /customers:
     get:
@@ -879,6 +1018,18 @@ paths:
       responses:
         "204":
           description: Deleted
+
+  /reports/shipping:
+    get:
+      operationId: getShippingReport
+      tags: [reports]
+      responses:
+        "200":
+          description: Shipping lifecycle report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShippingReport"
 
   # ── Reports / Dashboard ───────────────────────────────────────────────────
   /reports/dashboard:
@@ -1312,7 +1463,7 @@ components:
     # ── Orders ────────────────────────────────────────────────────────────
     Order:
       type: object
-      required: [id, customerId, customerName, customerPhone1, province, city, address, productId, productNameAr, productNameEn, color, size, quantity, status, sellingPrice, customerShippingPrice, actualShippingCost, productCost, paymentMethod, orderDate, createdAt, createdByUserId]
+      required: [id, customerId, customerName, customerPhone1, province, city, address, productId, productNameAr, productNameEn, color, size, quantity, status, shippingStatus, sellingPrice, customerShippingPrice, actualShippingCost, productCost, collectedByCourier, transferredToUs, paymentMethod, orderDate, createdAt, createdByUserId]
       properties:
         id:
           type: integer
@@ -1344,7 +1495,14 @@ components:
           type: integer
         status:
           type: string
-          enum: [pending, confirmed, shipped, delivered, returned, cancelled]
+          enum: [pending, confirmed, prepared, sent_to_shipping, shipped, delivered, returned, cancelled]
+        shippingStatus:
+          type: string
+          enum: [not_uploaded, ready_for_shipping, uploaded_to_company, picked_up_by_courier, in_transit, out_for_delivery, delivered, failed_delivery, returned_to_sender, partially_collected, collected, settled]
+        shippingCompanyName:
+          type: ["string", "null"]
+        shippingTrackingCode:
+          type: ["string", "null"]
         sellingPrice:
           type: number
         customerShippingPrice:
@@ -1353,6 +1511,12 @@ components:
           type: number
         productCost:
           type: number
+        collectedByCourier:
+          type: number
+        transferredToUs:
+          type: number
+        settlementId:
+          type: ["integer", "null"]
         paymentMethod:
           type: string
         notes:
@@ -1760,6 +1924,156 @@ components:
           type: string
         notes:
           type: ["string", "null"]
+
+    OrderShippingStatusUpdate:
+      type: object
+      required: [shippingStatus]
+      properties:
+        shippingStatus:
+          type: string
+          enum: [not_uploaded, ready_for_shipping, uploaded_to_company, picked_up_by_courier, in_transit, out_for_delivery, delivered, failed_delivery, returned_to_sender, partially_collected, collected, settled]
+        shippingCompanyName:
+          type: string
+        shippingTrackingCode:
+          type: string
+        collectedByCourier:
+          type: number
+        transferredToUs:
+          type: number
+        settlementId:
+          type: integer
+
+    ShippingExportRequest:
+      type: object
+      required: [orderIds, shippingCompanyName]
+      properties:
+        orderIds:
+          type: array
+          items:
+            type: integer
+        shippingCompanyName:
+          type: string
+
+    BulkShippingStatusUpdate:
+      type: object
+      required: [orderIds, shippingStatus]
+      properties:
+        orderIds:
+          type: array
+          items:
+            type: integer
+        shippingStatus:
+          type: string
+        shippingCompanyName:
+          type: string
+
+    ShippingSettlement:
+      type: object
+      required: [id, shippingCompanyName, settlementDate, transferredAmount, expectedAmount, createdAt]
+      properties:
+        id:
+          type: integer
+        shippingCompanyName:
+          type: string
+        settlementDate:
+          type: string
+        transferredAmount:
+          type: number
+        expectedAmount:
+          type: number
+        paymentMethod:
+          type: ["string", "null"]
+        bank:
+          type: ["string", "null"]
+        orderIds:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    ShippingSettlementInput:
+      type: object
+      required: [shippingCompanyName, settlementDate, transferredAmount, expectedAmount]
+      properties:
+        shippingCompanyName:
+          type: string
+        settlementDate:
+          type: string
+        transferredAmount:
+          type: number
+        expectedAmount:
+          type: number
+        paymentMethod:
+          type: string
+        bank:
+          type: string
+        orderIds:
+          type: string
+        notes:
+          type: string
+
+    ShippingSettlementUpdate:
+      type: object
+      properties:
+        shippingCompanyName:
+          type: string
+        settlementDate:
+          type: string
+        transferredAmount:
+          type: number
+        expectedAmount:
+          type: number
+        paymentMethod:
+          type: string
+        bank:
+          type: string
+        orderIds:
+          type: string
+        notes:
+          type: string
+
+    ShippingReport:
+      type: object
+      required: [byStatus, totalExpected, totalCollected, totalTransferred, totalUnsettled, totalShippingCost, shippingPL, returnRate]
+      properties:
+        byStatus:
+          type: array
+          items:
+            type: object
+            required: [shippingStatus, count]
+            properties:
+              shippingStatus:
+                type: string
+              count:
+                type: integer
+        totalExpected:
+          type: number
+        totalCollected:
+          type: number
+        totalTransferred:
+          type: number
+        totalUnsettled:
+          type: number
+        totalShippingCost:
+          type: number
+        shippingPL:
+          type: number
+        returnRate:
+          type: number
+        byProvince:
+          type: array
+          items:
+            type: object
+            properties:
+              province:
+                type: string
+              total:
+                type: integer
+              returned:
+                type: integer
+              returnRate:
+                type: number
 
     # ── Shipping Rules ────────────────────────────────────────────────────
     ShippingRule:

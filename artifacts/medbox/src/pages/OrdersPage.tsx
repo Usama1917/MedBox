@@ -15,12 +15,28 @@ import { useQueryClient } from "@tanstack/react-query";
 const STATUS_BADGE: Record<string, string> = {
   pending: "bg-amber-100 text-amber-800 border-amber-200",
   confirmed: "bg-blue-100 text-blue-800 border-blue-200",
+  prepared: "bg-cyan-100 text-cyan-800 border-cyan-200",
+  sent_to_shipping: "bg-violet-100 text-violet-800 border-violet-200",
   shipped: "bg-indigo-100 text-indigo-800 border-indigo-200",
   delivered: "bg-green-100 text-green-800 border-green-200",
   returned: "bg-orange-100 text-orange-800 border-orange-200",
   cancelled: "bg-red-100 text-red-800 border-red-200",
 };
-const ALL_STATUSES = ["pending", "confirmed", "shipped", "delivered", "returned", "cancelled"];
+const SHIPPING_BADGE: Record<string, string> = {
+  not_uploaded: "bg-gray-100 text-gray-600 border-gray-200",
+  ready_for_shipping: "bg-blue-50 text-blue-600 border-blue-200",
+  uploaded_to_company: "bg-indigo-50 text-indigo-600 border-indigo-200",
+  picked_up_by_courier: "bg-violet-50 text-violet-600 border-violet-200",
+  in_transit: "bg-yellow-50 text-yellow-700 border-yellow-200",
+  out_for_delivery: "bg-orange-50 text-orange-600 border-orange-200",
+  delivered: "bg-green-50 text-green-700 border-green-200",
+  failed_delivery: "bg-red-50 text-red-600 border-red-200",
+  returned_to_sender: "bg-rose-50 text-rose-700 border-rose-200",
+  partially_collected: "bg-amber-50 text-amber-700 border-amber-200",
+  collected: "bg-teal-50 text-teal-700 border-teal-200",
+  settled: "bg-emerald-50 text-emerald-700 border-emerald-200",
+};
+const ALL_STATUSES = ["pending", "confirmed", "prepared", "sent_to_shipping", "shipped", "delivered", "returned", "cancelled"];
 
 export default function OrdersPage() {
   const { t, lang } = useLanguage();
@@ -64,6 +80,7 @@ export default function OrdersPage() {
               <TableHead className="text-end">{t("selling_price")}</TableHead>
               <TableHead>{t("date")}</TableHead>
               <TableHead>{lang === "ar" ? "الحالة" : "Status"}</TableHead>
+              <TableHead>{lang === "ar" ? "حالة الشحن" : "Shipping"}</TableHead>
               {isAdmin && <TableHead>{lang === "ar" ? "تغيير" : "Change"}</TableHead>}
               <TableHead className="w-10"></TableHead>
             </TableRow>
@@ -86,6 +103,7 @@ export default function OrdersPage() {
                 <TableCell className="text-end font-medium text-sm">{(o.sellingPrice * o.quantity).toLocaleString()} EGP</TableCell>
                 <TableCell className="text-xs text-muted-foreground">{new Date(o.orderDate).toLocaleDateString(lang === "ar" ? "ar-EG" : "en-US")}</TableCell>
                 <TableCell><Badge className={`text-xs border ${STATUS_BADGE[o.status] ?? ""}`} variant="outline">{t(o.status as any)}</Badge></TableCell>
+                <TableCell><Badge className={`text-xs border ${SHIPPING_BADGE[o.shippingStatus ?? "not_uploaded"] ?? ""}`} variant="outline">{t((o.shippingStatus ?? "not_uploaded") as any)}</Badge></TableCell>
                 {isAdmin && (
                   <TableCell onClick={e => e.stopPropagation()}>
                     <Select value={o.status} onValueChange={v => updateStatus.mutate({ id: o.id, data: { status: v as any } })}>

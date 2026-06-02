@@ -48,7 +48,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
     { name: t("payments"), path: "/payments", icon: CreditCard },
     { name: t("reports"), path: "/reports", icon: BarChart3 },
     { name: t("accounting"), path: "/accounting", icon: Calculator },
-    { name: t("shipping_rules"), path: "/shipping-rules", icon: Truck },
+    { name: t("shipping"), path: "/shipping", icon: Truck },
     { name: t("settings"), path: "/settings", icon: Settings },
     { name: t("users"), path: "/users", icon: UserCog },
   ];
